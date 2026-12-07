@@ -27,8 +27,8 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.withLock
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @Serializable
 data class FreebuffSessionRecord(
@@ -67,7 +67,7 @@ class FreebuffRuntime(
     private val processes = ConcurrentHashMap<String, Process>()
     private val emulators = ConcurrentHashMap<String, AnsiTerminalEmulator>()
     private val turns = ConcurrentHashMap<String, Turn>()
-    private val sessionLocks = ConcurrentHashMap<String, ReentrantLock>()
+    private val sessionLocks = ConcurrentHashMap<String, Mutex>()
     private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val timers = Executors.newSingleThreadScheduledExecutor { runnable -> Thread(runnable, "freebuff-idle").apply { isDaemon = true } }
 
@@ -425,8 +425,7 @@ class FreebuffRuntime(
         sessionId: String,
         block: suspend () -> String,
     ): String {
-        val lock = sessionLocks.getOrPut(sessionId) { ReentrantLock() }
-        // withLock is inline, so the suspend lambda may run inside it from a coroutine.
+        val lock = sessionLocks.getOrPut(sessionId) { Mutex() }
         return lock.withLock { block() }
     }
 
