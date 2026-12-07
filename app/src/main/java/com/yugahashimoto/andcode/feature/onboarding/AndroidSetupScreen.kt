@@ -377,8 +377,19 @@ fun AndroidSetupScreen(
                     AgentSelectionStep(
                         selectedAgents = selectedAgents,
                         onToggle = { agent ->
+                            // Freebuff has no runtime status of its own: it is provisioned by the
+                            // shared install, whose readiness the guide tracks through OpenCode.
+                            // Keeping OpenCode selected avoids a selection that can never report
+                            // "install complete".
                             selectedAgents =
-                                if (agent in selectedAgents) selectedAgents - agent else selectedAgents + agent
+                                when {
+                                    agent == LocalAgent.FREEBUFF && agent !in selectedAgents ->
+                                        selectedAgents + agent + LocalAgent.OPEN_CODE
+                                    agent == LocalAgent.OPEN_CODE && agent in selectedAgents ->
+                                        selectedAgents - agent - LocalAgent.FREEBUFF
+                                    agent in selectedAgents -> selectedAgents - agent
+                                    else -> selectedAgents + agent
+                                }
                         },
                     )
                 2 ->
