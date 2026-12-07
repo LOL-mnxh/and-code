@@ -262,6 +262,7 @@ fun WorkspacesScreen(
                                             state.localStatus is LocalRuntimeStatus.Stopped
                                     LocalAgent.ANTIGRAVITY -> target.state is RuntimeState.Connected
                                     LocalAgent.CODEX -> target.state is RuntimeState.Connected
+                                    LocalAgent.FREEBUFF -> target.state is RuntimeState.Connected
                                     null -> true
                                 },
                         ) {

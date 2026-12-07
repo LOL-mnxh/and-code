@@ -1543,6 +1543,10 @@ fun AndCodeApp(
                                         app.codexController.install(agents, installFullDevelopmentTools)
                                     } else if (com.yugahashimoto.andcode.runtime.LocalAgent.CLAUDE_CODE in agents) {
                                         workspaceViewModel.installClaudeCode(installFullDevelopmentTools)
+                                    } else if (com.yugahashimoto.andcode.runtime.LocalAgent.FREEBUFF in agents) {
+                                        // Freebuff has no controller of its own; the shared runtime
+                                        // install provisions it (and the Debian environment it runs in).
+                                        workspaceViewModel.setupLocalRuntime(agents, installFullDevelopmentTools)
                                     }
                                 },
                                 onSelectClaudePermissionMode = { mode ->

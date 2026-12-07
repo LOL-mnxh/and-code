@@ -156,7 +156,7 @@ class UsageRepository(
         private const val LOAD_FACTOR = 0.75f
 
         /** Agents whose turns carry no token counts or cost yet, so their chats cannot be counted. */
-        val UNTRACKED_AGENTS = setOf(LocalAgent.CODEX, LocalAgent.ANTIGRAVITY)
+        val UNTRACKED_AGENTS = setOf(LocalAgent.CODEX, LocalAgent.ANTIGRAVITY, LocalAgent.FREEBUFF)
 
         /** The assistant turns that reported tokens or a cost; the user's own messages use nothing. */
         internal fun turnsOf(messages: List<OpenCodeMessage>): List<TurnUsage> =

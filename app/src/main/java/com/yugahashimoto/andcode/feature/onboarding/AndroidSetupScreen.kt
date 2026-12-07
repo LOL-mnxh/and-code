@@ -182,10 +182,14 @@ fun AndroidSetupScreen(
     val claudeSelected = LocalAgent.CLAUDE_CODE in selectedAgents
     val antigravitySelected = LocalAgent.ANTIGRAVITY in selectedAgents
     val codexSelected = LocalAgent.CODEX in selectedAgents
+    val freebuffSelected = LocalAgent.FREEBUFF in selectedAgents
     val openCodeReady = runtimeStatus is LocalRuntimeStatus.Ready || runtimeStatus is LocalRuntimeStatus.Stopped
     val antigravityReady = antigravitySelected && antigravity.installed && !antigravity.busy
     val codexReady = codex.installed && codex.install !is CodexInstallStatus.Installing && codex.install !is CodexInstallStatus.Failed
     val claudeReady = claude.installed && claude.install !is ClaudeInstallStatus.Installing && claude.install !is ClaudeInstallStatus.Failed
+    // Freebuff has no controller of its own: it is provisioned by the shared runtime install, so it
+    // is ready exactly when that install has produced a usable sandbox.
+    val freebuffReady = !freebuffSelected || runtimeStatus is LocalRuntimeStatus.Ready || runtimeStatus is LocalRuntimeStatus.Stopped
     // Only what is selected *and* actually on the device: an agent whose binary is missing has no
     // sign-in to offer, and Claude Code's card would shell out to /usr/bin/claude and fail there.
     // OpenCode, Claude Code, Antigravity - the same order the picker lists them in, so the guide
@@ -216,6 +220,7 @@ fun AndroidSetupScreen(
             (!claudeSelected || claudeReady) &&
             (!antigravitySelected || antigravityReady) &&
             (!codexSelected || codexReady) &&
+            (!freebuffSelected || freebuffReady) &&
             fullToolsReady
     val installComplete = agentsInstallComplete && !fullToolsInstallPending
 
@@ -393,6 +398,7 @@ fun AndroidSetupScreen(
                         claudeSelected = claudeSelected,
                         antigravitySelected = antigravitySelected,
                         codexSelected = codexSelected,
+                        freebuffSelected = freebuffSelected,
                     )
                 4 ->
                     SignInStep(
@@ -629,6 +635,12 @@ private fun AgentSelectionStep(
             selected = LocalAgent.CODEX in selectedAgents,
             onToggle = { onToggle(LocalAgent.CODEX) },
         )
+        AgentOption(
+            title = stringResource(R.string.agent_freebuff_name),
+            description = stringResource(R.string.setup_agent_freebuff_desc),
+            selected = LocalAgent.FREEBUFF in selectedAgents,
+            onToggle = { onToggle(LocalAgent.FREEBUFF) },
+        )
         if (selectedAgents.size >= 2) {
             Text(
                 text = stringResource(R.string.setup_runtime_shared_note),
@@ -769,6 +781,7 @@ private fun RuntimeDownloadStep(
     claudeSelected: Boolean,
     antigravitySelected: Boolean,
     codexSelected: Boolean,
+    freebuffSelected: Boolean = false,
 ) {
     // One install provisions the whole selection and reports through the shared runtime status, so
     // each step is shown under the agent it names. Without this the OpenCode panel displayed
@@ -812,6 +825,13 @@ private fun RuntimeDownloadStep(
                 Text(stringResource(R.string.agent_codex_name), fontWeight = FontWeight.SemiBold)
                 val step = stepFor(LocalAgent.CODEX)
                 if (step != null) SharedInstallProgress(step) else CodexInstallProgress(codex)
+            }
+        }
+        if (freebuffSelected) {
+            SetupPanel {
+                Text(stringResource(R.string.agent_freebuff_name), fontWeight = FontWeight.SemiBold)
+                val step = stepFor(LocalAgent.FREEBUFF)
+                if (step != null) SharedInstallProgress(step) else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
         }
     }
@@ -1137,6 +1157,11 @@ private fun SignInStep(
                         onSignIn = onSignInCodex,
                         onSignOut = onSignOutCodex,
                         showUpdateAction = false,
+                    )
+                LocalAgent.FREEBUFF ->
+                    Text(
+                        text = stringResource(R.string.setup_freebuff_sign_in_hint),
+                        style = MaterialTheme.typography.bodyMedium,
                     )
             }
         }

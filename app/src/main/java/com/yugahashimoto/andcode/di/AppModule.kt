@@ -21,6 +21,8 @@ import com.yugahashimoto.andcode.runtime.RuntimeRegistry
 import com.yugahashimoto.andcode.runtime.local.AndroidLocalRuntimeMessages
 import com.yugahashimoto.andcode.runtime.local.AntigravityRuntime
 import com.yugahashimoto.andcode.runtime.local.AntigravityTarget
+import com.yugahashimoto.andcode.runtime.local.FreebuffRuntime
+import com.yugahashimoto.andcode.runtime.local.FreebuffTarget
 import com.yugahashimoto.andcode.runtime.local.CustomProviderStore
 import com.yugahashimoto.andcode.runtime.local.DefaultLocalRuntimeUpdateEngine
 import com.yugahashimoto.andcode.runtime.local.GitCredentialHelper
@@ -189,6 +191,9 @@ val appModule =
                     listOf(
                         AntigravityTarget(
                             AntigravityRuntime(get(), (get<LocalRuntimeInstaller>())::installedRuntime),
+                        ),
+                        FreebuffTarget(
+                            FreebuffRuntime(get(), (get<LocalRuntimeInstaller>())::installedRuntime),
                         ),
                         // The application's own instance, not a second CodexTarget: Codex runs one
                         // long-lived app-server whose approvals and threads a second runtime would

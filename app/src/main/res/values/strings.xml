@@ -1030,6 +1030,10 @@
     <string name="agent_claude_code_name">Claude Code</string>
     <string name="agent_antigravity_name">Antigravity</string>
     <string name="agent_codex_name">Codex</string>
+    <string name="agent_freebuff_name">Freebuff</string>
+    <string name="install_step_installing_freebuff">Installing Freebuff</string>
+    <string name="setup_agent_freebuff_desc">Free, ad-supported coding agent. Runs in its own terminal UI.</string>
+    <string name="setup_freebuff_sign_in_hint">Freebuff signs in the first time you open a Freebuff chat. Nothing to configure here.</string>
     <string name="runtime_error_install_failed">Could not install the local runtime</string>
     <string name="runtime_error_reinstall_failed">Could not reinstall the local runtime</string>
     <string name="runtime_error_start_failed">Could not start local runtime</string>

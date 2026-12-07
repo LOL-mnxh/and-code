@@ -111,7 +111,7 @@ class RuntimeAutoStartInitializer : Initializer<RuntimeAutoStartInitializer.Resu
                         hasOtherLocalAgent =
                             runCatching {
                                 installedMetadata()?.let { metadata ->
-                                    listOf(LocalAgent.CLAUDE_CODE, LocalAgent.ANTIGRAVITY, LocalAgent.CODEX).any(metadata::has)
+                                    listOf(LocalAgent.CLAUDE_CODE, LocalAgent.ANTIGRAVITY, LocalAgent.CODEX, LocalAgent.FREEBUFF).any(metadata::has)
                                 } == true
                             }.getOrDefault(false),
                     )

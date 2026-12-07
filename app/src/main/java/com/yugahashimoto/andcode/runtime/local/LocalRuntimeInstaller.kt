@@ -71,6 +71,7 @@ class LocalRuntimeInstaller(
             val onClaude: (Float?, String) -> Unit = { progress, step -> onProgress(progress, step, LocalAgent.CLAUDE_CODE) }
             val onAntigravity: (Float?, String) -> Unit = { progress, step -> onProgress(progress, step, LocalAgent.ANTIGRAVITY) }
             val onCodex: (Float?, String) -> Unit = { progress, step -> onProgress(progress, step, LocalAgent.CODEX) }
+            val onFreebuff: (Float?, String) -> Unit = { progress, step -> onProgress(progress, step, LocalAgent.FREEBUFF) }
             runtimeDirectory.mkdirs()
             onShared(0.02f, context.getString(R.string.install_step_preparing_command_env))
             val existingMetadata = installedMetadata()
@@ -138,12 +139,14 @@ class LocalRuntimeInstaller(
                         extractOpenCode(archive, staging, rootfs)
                     }
                 configureRootfs(rootfs, commandSuite)
+                val needsDebianRootfs = LocalAgent.ANTIGRAVITY in requestedAgents || LocalAgent.FREEBUFF in requestedAgents
                 val antigravityRootfs =
-                    if (LocalAgent.ANTIGRAVITY in requestedAgents) {
+                    if (needsDebianRootfs) {
                         onAntigravity(0.90f, context.getString(R.string.install_step_preparing_antigravity_rootfs))
                         DebianRootfsInstaller(runtimeDirectory, abi, downloader, httpClient, commandSuite).installInto(
                             File(staging, "antigravity-rootfs"),
                             installFullDevelopmentTools = includeFullDevelopmentTools,
+                            extraPackages = if (LocalAgent.FREEBUFF in requestedAgents) listOf("nodejs", "npm") else emptyList(),
                         ) { progress ->
                             onAntigravity(0.90f + progress * 0.03f, context.getString(R.string.install_step_preparing_antigravity_rootfs))
                         }
@@ -213,6 +216,12 @@ class LocalRuntimeInstaller(
                     // Into the staging rootfs like every other agent here, so it is swapped in with the
                     // environment and is not lost when a later install rebuilds the sandbox.
                     CodexInstaller.install(rootfs, abi, runtimeDirectory, accessCoordinator, httpClient)
+                }
+                if (LocalAgent.FREEBUFF in requestedAgents) {
+                    onFreebuff(0.94f, context.getString(R.string.install_step_installing_freebuff))
+                    FreebuffInstaller(runtimeDirectory, commandSuite).installInto(requireNotNull(antigravityRootfs)) { progress ->
+                        onFreebuff(0.94f + progress * 0.03f, context.getString(R.string.install_step_installing_freebuff))
+                    }
                 }
                 if (LocalAgent.ANTIGRAVITY in requestedAgents) {
                     onAntigravity(0.94f, context.getString(R.string.install_step_downloading_antigravity))

@@ -20,6 +20,7 @@ enum class LocalAgent(
     CLAUDE_CODE("claude-code", R.string.agent_claude_code_name, "claude-code-local", R.drawable.ic_agent_claude),
     ANTIGRAVITY("antigravity", R.string.agent_antigravity_name, "antigravity-local", R.drawable.ic_agent_antigravity),
     CODEX("codex", R.string.agent_codex_name, "codex-local", R.drawable.ic_agent_codex),
+    FREEBUFF("freebuff", R.string.agent_freebuff_name, "freebuff-local", R.drawable.ic_agent_freebuff),
     ;
 
     companion object {

@@ -20,6 +20,7 @@ class DebianRootfsInstaller(
     suspend fun installInto(
         destination: File,
         installFullDevelopmentTools: Boolean = false,
+        extraPackages: List<String> = emptyList(),
         onProgress: (Float) -> Unit = {},
     ): File =
         withContext(Dispatchers.IO) {
@@ -50,7 +51,7 @@ class DebianRootfsInstaller(
                         REQUIRED_RUNTIME_PACKAGES + OPTIONAL_DEVELOPMENT_PACKAGES
                     } else {
                         REQUIRED_RUNTIME_PACKAGES
-                    },
+                    } + extraPackages,
                 )
                 destination.deleteRecursively()
                 require(extracted.renameTo(destination)) { "Unable to activate Debian Antigravity rootfs" }
@@ -81,6 +82,7 @@ class DebianRootfsInstaller(
         File(rootfs, "etc/hosts").writeText("127.0.0.1 localhost\n::1 localhost\n")
         File(rootfs, "root/.config/antigravity").mkdirs()
         File(rootfs, "root/.gemini").mkdirs()
+        File(rootfs, FreebuffManifest.CONFIG_DIR).mkdirs()
         AntigravityGuestSettings.write(rootfs)
     }
 
