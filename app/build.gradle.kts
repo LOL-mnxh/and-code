@@ -189,6 +189,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Side-by-side installs: the debug build must not collide with a release AndCode
+            // already on the device, which is signed with a different key.
+            applicationIdSuffix = ".freebuff"
+            versionNameSuffix = "-freebuff"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
