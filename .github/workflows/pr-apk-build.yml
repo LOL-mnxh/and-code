@@ -32,7 +32,7 @@ jobs:
             build/generated/runtime-jni
           key: and-code-runtime-${{ runner.os }}-${{ hashFiles('runtime_tools/termux_assets.lock.json', 'runtime_tools/termux_assets.py', 'scripts/prepare_android_runtime_*.py') }}
       # See release.yml for why this is AND_CODE_-prefixed rather than GITHUB_CLIENT_ID directly.
-      - run: ./gradlew :app:testGithubDebugUnitTest :app:assembleGithubDebug
+      - run: ./gradlew :app:testGithubDebugUnitTest :app:assembleGithubDebug -Pandcode.fdroidBuild=true
         env:
           GITHUB_CLIENT_ID: ${{ vars.AND_CODE_GITHUB_CLIENT_ID }}
       - id: upload-apk
