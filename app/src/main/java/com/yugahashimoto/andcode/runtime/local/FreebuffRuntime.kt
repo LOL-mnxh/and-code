@@ -421,12 +421,13 @@ class FreebuffRuntime(
         return index
     }
 
-    private fun withSessionLock(
+    private suspend fun withSessionLock(
         sessionId: String,
-        block: () -> String,
+        block: suspend () -> String,
     ): String {
         val lock = sessionLocks.getOrPut(sessionId) { ReentrantLock() }
-        return lock.withLock(block)
+        // withLock is inline, so the suspend lambda may run inside it from a coroutine.
+        return lock.withLock { block() }
     }
 
     private fun persistRecords() {
